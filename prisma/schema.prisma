@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  diagnoses    Diagnosis[]
+  subscription Subscription?
+}
+
+model Diagnosis {
+  id             String   @id @default(cuid())
+  userId         String?
+  email          String?
+  targetLevel    Int      @map("target_level")
+  predictedLevel Int?     @map("predicted_level")
+  accuracy       Float?
+  weaknesses     Json?
+  paid           Boolean  @default(false)
+  reportUrl      String?  @map("report_url")
+  createdAt      DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("diagnoses")
+}
+
+model Subscription {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  stripeId          String?   @map("stripe_id")
+  status            String    @default("active")
+  planType          String?   @map("plan_type")
+  currentPeriodStart DateTime? @map("current_period_start")
+  currentPeriodEnd  DateTime? @map("current_period_end")
+  createdAt         DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("subscriptions")
+}
+
+model WaitlistEntry {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String?
+  targetLevel Int      @map("target_level")
+  createdAt   DateTime @default(now())
+
+  @@map("waitlist_entries")
+}
+
+model CachedQuestion {
+  id        String   @id @default(cuid())
+  level     Int
+  skill     String
+  question  Json
+  verified  Boolean  @default(false)
+  usedCount Int      @default(0)
+  passRate  Float?
+  createdAt DateTime @default(now())
+
+  @@map("cached_questions")
+}
